@@ -8,5 +8,9 @@ DIR_MAP = {
     '${CONFIG_DIR}': CONFIG_DIR,
 }
 
-from .tasks import *
-from .planner import *
+try:
+    from .tasks import *
+    from .planner import *
+except ImportError as _e:
+    if not any(pkg in str(_e) for pkg in ("mani_skill", "sapien", "mplib", "gymnasium", "torch")):
+        raise

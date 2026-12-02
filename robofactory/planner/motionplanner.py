@@ -103,14 +103,16 @@ class PandaArmMotionPlanningSolver:
             planner_group.append(planner)
         return planner_group
                     
-    def follow_path(self, result_group, move_id, refine_steps: int = 0):
+    def follow_path(self, result_group, move_id, refine_steps: int = 0, constraint_checker=None):
         n_step = 0
         for i in range(len(result_group)):
             n_step = max(n_step, result_group[i]["position"].shape[0])
-        # Multi-Agent check collision
-        # if check_collision(self, result_group, move_id, n_step, jump):
-        #     print("Collision detected")
-        #     return False
+        # Optional RoboChecker / Multi-Agent pre-execution constraint validation hook
+        if constraint_checker is not None:
+            valid = constraint_checker(self, result_group, move_id, n_step)
+            if not valid:
+                print("Constraint violation detected by RoboChecker; halting trajectory execution.")
+                return False
         for i in range(n_step + refine_steps):
             if not self.is_multi_agent:
                 qpos = result_group[0]["position"][min(i, n_step - 1)]
